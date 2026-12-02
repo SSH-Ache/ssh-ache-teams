@@ -345,6 +345,10 @@ const MCP_URL = `http://127.0.0.1:${MCP_PORT}/mcp`;
 
 // "What's new" changelog. Newest first; add an entry at the top when cutting a release.
 const CHANGELOG = [
+  { version: '0.10.2', items: [
+    'Fixed: a long command in the agent (MCP) approval popup pushed Deny and Approve off the screen, so it could not be answered. The command preview now scrolls and the buttons always stay in view.',
+    'Fixed: a restored tab or split whose server key changed stopped at a warning with no way forward — it now says where to review the new key. And a key from one connection can no longer open the trust prompt under another connection’s name.',
+  ] },
   { version: '0.10.1', items: [
     'Fixed: a server rebuilt behind the same address could never be reached again — a changed host key was a dead end unless you hand-edited ~/.ssh/known_hosts. The app now shows the new fingerprint with a clear warning, and if you trust it, replaces the old entry (backup kept as known_hosts.old) and connects.',
   ] },
