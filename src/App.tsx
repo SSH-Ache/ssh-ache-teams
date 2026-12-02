@@ -744,9 +744,12 @@ function TermPane({ session, theme, fontSize, cursor, scrollback, onConnected, o
         if (msg.indexOf("KEY_CHANGED") === 0 || /key.?chang|chang.+key/i.test(msg)) {
           const parts = msg.split("\u0001"); // ["KEY_CHANGED", new fingerprint, new openssh-key]
           term.writeln(`\r\n\x1b[1;31m⚠ HOST KEY CHANGED for ${h.addr} — possible man-in-the-middle.\x1b[0m`);
-          // The new key came back: let the user verify + replace it (server rebuilt / re-keyed).
-          if (parts[2] && onHostKey) { onHostKey(parts[1] || "", parts[2], true); return; }
-          term.writeln(`\x1b[31mRemove the stale ~/.ssh/known_hosts line if you trust the change, then reconnect.\x1b[0m`);
+          // The new key came back: let the user verify + replace it (server rebuilt / re-keyed). The prompt only
+          // opens for the connection being made, so a restored tab or split says where to find it instead.
+          if (parts[2] && onHostKey && onHostKey(parts[1] || "", parts[2], true)) return;
+          term.writeln(parts[2]
+            ? `\x1b[31mTo review the new key, open this connection from the dashboard.\x1b[0m`
+            : `\x1b[31mRemove the stale ~/.ssh/known_hosts line if you trust the change, then reconnect.\x1b[0m`);
           if (onError) onError("host key changed for " + h.addr);
           return;
         }
@@ -2054,11 +2057,14 @@ export default class App extends React.Component<any, any> {
     }
     this.pushToast({ type: 'err', title: 'Connection failed', msg: msg.length > 90 ? msg.slice(0, 90) + '…' : msg });
   }
-  // First-seen (or changed) host key: pause, show the fingerprint, let the user decide.
+  // First-seen (or changed) host key: pause, show the fingerprint, let the user decide. Returns whether the
+  // prompt opened. It is built from `connecting`, so a key from any other tab must never reach it — that
+  // would ask the user to trust one server's key under another server's name.
   handleHostKey(tab, fp, key, changed) {
     const c = this.state.connecting;
-    if (!c) return;
+    if (!c || c.tabId !== tab.id) return false;
     this.setState({ connecting: null, hostKeyPrompt: { host: c.host, secret: c.secret, keyText: c.keyText || '', jump: c.jump || null, tabId: tab.id, fp, key, changed: !!changed } });
+    return true;
   }
   acceptHostKey = () => {
     const hk = this.state.hostKeyPrompt;
