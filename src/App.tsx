@@ -5080,7 +5080,7 @@ export default class App extends React.Component<any, any> {
         {/* MCP COMMAND APPROVAL */}
         {v.approvalOpen && (
           <div style={css("position:absolute;inset:0;background:rgba(5,5,7,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:32px;z-index:90;animation:acaFade .12s ease;")}>
-            <div style={css("width:500px;max-width:96%;background:#0c0c10;border:1px solid rgba(var(--accent-rgb),.4);border-radius:14px;box-shadow:0 36px 90px rgba(0,0,0,.65);overflow:hidden;animation:acaModal .18s cubic-bezier(.2,.8,.2,1);")}>
+            <div style={css("width:500px;max-width:96%;max-height:90vh;display:flex;flex-direction:column;background:#0c0c10;border:1px solid rgba(var(--accent-rgb),.4);border-radius:14px;box-shadow:0 36px 90px rgba(0,0,0,.65);overflow:hidden;animation:acaModal .18s cubic-bezier(.2,.8,.2,1);")}>
               <div style={css("display:flex;align-items:center;gap:11px;padding:18px 20px 8px;")}>
                 <span style={css("width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:7px;background:rgba(var(--accent-rgb),.12);color:#ff7a59;font-size:14px;")}>›_</span>
                 <div style={css("flex:1;")}>
@@ -5088,8 +5088,9 @@ export default class App extends React.Component<any, any> {
                   <div style={css("font-size:11px;color:#6a6a74;margin-top:1px;")}>on <span style={css("color:#cfcfd6;")}>{v.approvalHost}</span></div>
                 </div>
               </div>
-              <div style={css("padding:6px 20px 14px;")}>
-                <pre style={css("margin:0;font-size:12px;color:#ededf0;background:#0e0e12;border:1px solid #20202a;border-radius:8px;padding:11px 13px;overflow:auto;white-space:pre-wrap;word-break:break-word;")}>{v.approvalCommand}</pre>
+              {/* min-height:0 lets a long command scroll inside the <pre> instead of pushing the buttons off-screen */}
+              <div style={css("padding:6px 20px 14px;min-height:0;display:flex;flex-direction:column;")}>
+                <pre tabIndex={0} style={css("margin:0;font-size:12px;color:#ededf0;background:#0e0e12;border:1px solid #20202a;border-radius:8px;padding:11px 13px;overflow:auto;white-space:pre-wrap;word-break:break-word;")}>{v.approvalCommand}</pre>
                 <div style={css("font-size:10.5px;color:#54545e;margin-top:9px;")}>Approve only if you trust this command. It runs with this host's saved credentials.</div>
               </div>
               <div style={css("display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid #18181f;")}>
